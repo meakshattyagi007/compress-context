@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ContextCompress // High-Performance Prompt Optimization</title>
+  <!-- Google Fonts Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700;900&family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #ffffff;
+      --ink: #ffffff;
+      --body: #bbbbbb;
+      --body-strong: #e6e6e6;
+      --muted: #7e7e7e;
+      --hairline: #3c3c3c;
+      --hairline-strong: #262626;
+      --canvas: #000000;
+      --surface-card: #111111;
+      --surface-elevated: #1a1a1a;
+      --surface-soft: #080808;
+      --m-blue-light: #0066b1;
+      --m-blue-dark: #1c69d4;
+      --m-red: #e22718;
+      
+      --font-display: 'Outfit', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      
+      --m-gradient: linear-gradient(90deg, var(--m-blue-light) 0%, var(--m-blue-dark) 50%, var(--m-red) 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--canvas);
+      color: var(--body);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* M tri-color stripe top border */
+    .brand-bar {
+      height: 4px;
+      background: var(--m-gradient);
+      width: 100%;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 1000;
+    }
+
+    header {
+      border-bottom: 1px solid var(--hairline-strong);
+      padding: 2rem 2rem 1.5rem 2rem;
+      margin-top: 4px;
+      background-color: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 4px;
+      z-index: 999;
+    }
+
+    .header-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .brand h1 {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 1.8rem;
+      letter-spacing: 2px;
+      color: var(--primary);
+      text-transform: uppercase;
+      line-height: 1;
+      margin-bottom: 0.25rem;
+    }
+
+    .brand .tagline {
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .model-badge {
+      border: 1px solid var(--hairline);
+      background-color: var(--surface-card);
+      color: var(--body-strong);
+      font-family: var(--font-display);
+      padding: 0.5rem 1rem;
+      font-size: 0.75rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      font-weight: 700;
+      border-radius: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .model-badge::before {
+      content: '';
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background-color: var(--m-blue-dark);
+      border-radius: 50%;
+    }
+
+    main {
+      max-width: 1400px;
+      width: 100%;
+      margin: 2rem auto;
+      padding: 0 2rem;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 1024px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background-color: var(--surface-card);
+      border: 1px solid var(--hairline-strong);
+      padding: 2rem;
+      position: relative;
+      transition: border-color 0.3s ease;
+    }
+
+    .card:hover {
+      border-color: var(--hairline);
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-left: 3px solid var(--m-blue-dark);
+      padding-left: 0.75rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--body-strong);
+      margin-bottom: 0.5rem;
+    }
+
+    textarea {
+      width: 100%;
+      height: 380px;
+      background-color: var(--surface-soft);
+      border: 1px solid var(--hairline-strong);
+      color: var(--primary);
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.9rem;
+      padding: 1rem;
+      resize: none;
+      transition: all 0.3s ease;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--m-blue-dark);
+      background-color: var(--canvas);
+    }
+
+    .slider-container {
+      background-color: var(--surface-soft);
+      border: 1px solid var(--hairline-strong);
+      padding: 1rem 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .ratio-value {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      background: var(--hairline-strong);
+      height: 4px;
+      outline: none;
+      border: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      background: var(--primary);
+      border: 2px solid var(--m-blue-dark);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.25);
+    }
+
+    .btn-action {
+      width: 100%;
+      background-color: var(--primary);
+      color: var(--canvas);
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      padding: 1.2rem;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .btn-action:hover {
+      background-color: var(--m-blue-dark);
+      color: var(--primary);
+      box-shadow: 0 0 15px rgba(28, 105, 212, 0.4);
+    }
+
+    .btn-action:disabled {
+      background-color: var(--hairline-strong);
+      color: var(--muted);
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .metric-card {
+      background-color: var(--surface-soft);
+      border: 1px solid var(--hairline-strong);
+      padding: 1rem;
+      text-align: left;
+    }
+
+    .metric-label {
+      font-family: var(--font-display);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .metric-value {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.6rem;
+      color: var(--primary);
+    }
+
+    .metric-value.saved {
+      color: var(--primary);
+      position: relative;
+      display: inline-block;
+    }
+
+    .metric-value.saved::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: var(--m-gradient);
+    }
+
+    .output-container {
+      height: 380px;
+      background-color: var(--surface-soft);
+      border: 1px solid var(--hairline-strong);
+      color: var(--body-strong);
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.9rem;
+      padding: 1rem;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      position: relative;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background-color: var(--surface-elevated);
+      border: 1px solid var(--hairline);
+      color: var(--primary);
+      padding: 0.4rem 0.8rem;
+      font-family: var(--font-display);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: none;
+      z-index: 10;
+    }
+
+    .copy-btn:hover {
+      background-color: var(--primary);
+      color: var(--canvas);
+    }
+
+    .status-toast {
+      padding: 1rem;
+      background-color: var(--surface-elevated);
+      border: 1px solid var(--hairline-strong);
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      display: none;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .status-toast.error {
+      border-left: 4px solid var(--m-red);
+      color: var(--primary);
+    }
+
+    .status-toast.success {
+      border-left: 4px solid var(--m-blue-light);
+      color: var(--primary);
+    }
+
+    /* Loading state overlay */
+    .loading-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.7);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--hairline);
+      border-top: 3px solid var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .text-counts {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 0.5rem;
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--hairline-strong);
+      padding: 2rem;
+      margin-top: 4rem;
+      background-color: var(--surface-soft);
+    }
+
+    .footer-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .dev-credit span {
+      background: var(--m-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="brand-bar"></div>
+  
+  <header>
+    <div class="header-container">
+      <div class="brand">
+        <h1>ContextCompress</h1>
+        <div class="tagline">Engineered Prompt Minimization</div>
+      </div>
+      <div class="model-badge">gpt-4o optimizer</div>
+    </div>
+  </header>
+
+  <main>
+    <div class="dashboard-grid">
+      <!-- Input Panel -->
+      <div class="card">
+        <div class="card-title">Prompt Configuration</div>
+        
+        <div class="form-group">
+          <label for="promptInput">Original Text Payload</label>
+          <textarea id="promptInput" placeholder="Enter or paste your massive prompt payload here..."></textarea>
+          <div class="text-counts">
+            <span id="charCount">0 characters</span>
+            <span id="approxTokenCount">~0 tokens</span>
+          </div>
+        </div>
+
+        <div class="slider-container">
+          <div class="slider-header">
+            <span>Target Compression Ratio</span>
+            <span class="ratio-value" id="ratioLabel">0.50x</span>
+          </div>
+          <input type="range" id="ratioSlider" min="0.05" max="0.95" step="0.05" value="0.50">
+          <div class="text-counts" style="margin-top: 0.25rem;">
+            <span>High Compression (5%)</span>
+            <span>Balanced (50%)</span>
+            <span>Light Compression (95%)</span>
+          </div>
+        </div>
+
+        <button class="btn-action" id="compressBtn">Optimize Context</button>
+      </div>
+
+      <!-- Output Panel -->
+      <div class="card" style="position: relative;">
+        <div class="loading-overlay" id="loadingOverlay">
+          <div class="spinner"></div>
+        </div>
+
+        <div class="card-title">
+          Optimization Report
+          <span style="font-size: 0.7rem; color: var(--muted); letter-spacing: 1px;">Output</span>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-label">Original Tokens</div>
+            <div class="metric-value" id="valOriginalTokens">0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Compressed Tokens</div>
+            <div class="metric-value" id="valCompressedTokens">0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Tokens Saved</div>
+            <div class="metric-value saved" id="valTokensSaved">0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Saved Costs (USD / M)</div>
+            <div class="metric-value" id="valSavedCost">$0.00000</div>
+          </div>
+        </div>
+
+        <label>Compressed Payload Output</label>
+        <div class="output-container">
+          <button class="copy-btn" id="copyBtn">Copy Payload</button>
+          <div id="outputText" style="color: var(--muted);">Compressed output will appear here after optimization...</div>
+        </div>
+
+        <div class="status-toast" id="statusToast"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-container">
+      <div>ContextCompress &copy; 2026 // Motorsport Inspired AI Engineering</div>
+      <div class="dev-credit">Designed for <span>FastAPI & Tiktoken</span></div>
+    </div>
+  </footer>
+
+  <script>
+    const promptInput = document.getElementById('promptInput');
+    const ratioSlider = document.getElementById('ratioSlider');
+    const ratioLabel = document.getElementById('ratioLabel');
+    const compressBtn = document.getElementById('compressBtn');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    const copyBtn = document.getElementById('copyBtn');
+    
+    const charCount = document.getElementById('charCount');
+    const approxTokenCount = document.getElementById('approxTokenCount');
+
+    const valOriginalTokens = document.getElementById('valOriginalTokens');
+    const valCompressedTokens = document.getElementById('valCompressedTokens');
+    const valTokensSaved = document.getElementById('valTokensSaved');
+    const valSavedCost = document.getElementById('valSavedCost');
+    const outputText = document.getElementById('outputText');
+    const statusToast = document.getElementById('statusToast');
+
+    // Update Slider text representation
+    ratioSlider.addEventListener('input', (e) => {
+      ratioLabel.textContent = `${parseFloat(e.target.value).toFixed(2)}x`;
+    });
+
+    // Simple local tokenizer approximation for real-time tracking
+    promptInput.addEventListener('input', () => {
+      const text = promptInput.value;
+      charCount.textContent = `${text.length.toLocaleString()} characters`;
+      
+      // Rough local estimate for gpt models: ~4 chars per token
+      const approxTokens = Math.ceil(text.length / 4);
+      approxTokenCount.textContent = `~${approxTokens.toLocaleString()} tokens`;
+      
+      compressBtn.disabled = text.trim().length === 0;
+    });
+
+    // Initial check
+    compressBtn.disabled = promptInput.value.trim().length === 0;
+
+    // Call Compression Endpoint
+    compressBtn.addEventListener('click', async () => {
+      const text = promptInput.value.strip ? promptInput.value.strip() : promptInput.value;
+      if (!text) return;
+
+      const ratio = parseFloat(ratioSlider.value);
+      
+      // Reset & show loading
+      loadingOverlay.style.display = 'flex';
+      statusToast.style.display = 'none';
+      
+      try {
+        const response = await fetch('/api/v1/compress', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            text: text,
+            target_compression_ratio: ratio
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.detail || 'Context compression request failed.');
+        }
+
+        // Populating dashboard results
+        valOriginalTokens.textContent = data.original_token_count.toLocaleString();
+        valCompressedTokens.textContent = data.compressed_token_count.toLocaleString();
+        valTokensSaved.textContent = data.tokens_saved.toLocaleString();
+        valSavedCost.textContent = `$${parseFloat(data.cost_saved_estimation).toFixed(5)}`;
+        
+        outputText.textContent = data.compressed_text;
+        outputText.style.color = 'var(--primary)';
+        copyBtn.style.display = 'block';
+
+        // Toast update
+        showToast('Optimization complete. Target ratio met successfully.', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+        outputText.textContent = 'Optimization failed. Please try again.';
+        outputText.style.color = 'var(--m-red)';
+        copyBtn.style.display = 'none';
+      } finally {
+        loadingOverlay.style.display = 'none';
+      }
+    });
+
+    // Clipboard feature
+    copyBtn.addEventListener('click', () => {
+      const text = outputText.textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const originalText = copyBtn.textContent;
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => {
+          copyBtn.textContent = originalText;
+        }, 2000);
+      });
+    });
+
+    function showToast(message, type) {
+      statusToast.textContent = message;
+      statusToast.style.display = 'flex';
+      statusToast.className = `status-toast ${type}`;
+    }
+  </script>
+</body>
+</html>

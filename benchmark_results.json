@@ -1,0 +1,92 @@
+[
+  {
+    "dataset_type": "Technical Documentation",
+    "target_ratio": 0.3,
+    "original_token_count": 808,
+    "compressed_token_count": 241,
+    "tokens_saved": 567,
+    "percent_tokens_saved": 70.17,
+    "execution_time_ms": 8.709,
+    "cost_saved_estimation_usd": 0.002835
+  },
+  {
+    "dataset_type": "Technical Documentation",
+    "target_ratio": 0.5,
+    "original_token_count": 808,
+    "compressed_token_count": 382,
+    "tokens_saved": 426,
+    "percent_tokens_saved": 52.72,
+    "execution_time_ms": 6.609,
+    "cost_saved_estimation_usd": 0.00213
+  },
+  {
+    "dataset_type": "Technical Documentation",
+    "target_ratio": 0.7,
+    "original_token_count": 808,
+    "compressed_token_count": 563,
+    "tokens_saved": 245,
+    "percent_tokens_saved": 30.32,
+    "execution_time_ms": 5.91,
+    "cost_saved_estimation_usd": 0.001225
+  },
+  {
+    "dataset_type": "Legal Contract Clause",
+    "target_ratio": 0.3,
+    "original_token_count": 908,
+    "compressed_token_count": 273,
+    "tokens_saved": 635,
+    "percent_tokens_saved": 69.93,
+    "execution_time_ms": 4.953,
+    "cost_saved_estimation_usd": 0.003175
+  },
+  {
+    "dataset_type": "Legal Contract Clause",
+    "target_ratio": 0.5,
+    "original_token_count": 908,
+    "compressed_token_count": 434,
+    "tokens_saved": 474,
+    "percent_tokens_saved": 52.2,
+    "execution_time_ms": 4.507,
+    "cost_saved_estimation_usd": 0.00237
+  },
+  {
+    "dataset_type": "Legal Contract Clause",
+    "target_ratio": 0.7,
+    "original_token_count": 908,
+    "compressed_token_count": 636,
+    "tokens_saved": 272,
+    "percent_tokens_saved": 29.96,
+    "execution_time_ms": 5.976,
+    "cost_saved_estimation_usd": 0.00136
+  },
+  {
+    "dataset_type": "Conversational Transcript",
+    "target_ratio": 0.3,
+    "original_token_count": 630,
+    "compressed_token_count": 184,
+    "tokens_saved": 446,
+    "percent_tokens_saved": 70.79,
+    "execution_time_ms": 6.547,
+    "cost_saved_estimation_usd": 0.00223
+  },
+  {
+    "dataset_type": "Conversational Transcript",
+    "target_ratio": 0.5,
+    "original_token_count": 630,
+    "compressed_token_count": 299,
+    "tokens_saved": 331,
+    "percent_tokens_saved": 52.54,
+    "execution_time_ms": 4.904,
+    "cost_saved_estimation_usd": 0.001655
+  },
+  {
+    "dataset_type": "Conversational Transcript",
+    "target_ratio": 0.7,
+    "original_token_count": 630,
+    "compressed_token_count": 426,
+    "tokens_saved": 204,
+    "percent_tokens_saved": 32.38,
+    "execution_time_ms": 4.222,
+    "cost_saved_estimation_usd": 0.00102
+  }
+]
